@@ -1,27 +1,25 @@
 ﻿import json
 from pathlib import Path
 
-DEFAULT_METRICS = {
-    "test_auc": 0.5,
-    "test_logloss": 0.9339,
-    "label_shuffle_auc": 0.5
-}
 
 def main():
     root = Path(__file__).resolve().parent
-    reports = root / "reports"
-    reports.mkdir(parents=True, exist_ok=True)
+    metrics_path = root / "reports" / "metrics.json"
 
-    metrics_path = reports / "metrics.json"
-    if not metrics_path.exists():
-        metrics_path.write_text(
-            json.dumps(DEFAULT_METRICS, indent=2) + "\n",
-            encoding="utf-8"
+    if not metrics_path.is_file():
+        raise SystemExit(
+            "No recorded metrics found. "
+            "Run the corresponding experiment first."
         )
 
-    print("----- reports/metrics.json -----")
-    print(metrics_path.read_text(encoding="utf-8"))
-    print("DONE ✅")
+    with metrics_path.open(encoding="utf-8") as file:
+        metrics = json.load(file)
+
+    print("=== Recorded Experiment Metrics ===")
+    print(json.dumps(metrics, indent=2, allow_nan=False))
+    print("\nExisting results displayed.")
+    print("No model training was performed.")
+
 
 if __name__ == "__main__":
     main()
